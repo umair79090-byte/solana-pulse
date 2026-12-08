@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Solana Pulse</title>
+<style>
+body{font-family:Arial;background:#0f0f1a;color:white;padding:20px}
+h1{color:#9945ff;text-align:center}
+h1 span{color:#14f195}
+input{width:100%;padding:12px;border-radius:10px;border:none;margin:20px 0;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
+.card{background:#1e1e30;padding:15px;border-radius:15px}
+.card img{width:35px;height:35px;border-radius:50%}
+.green{color:#14f195}.red{color:#ff4d4d}
+</style>
+</head>
+<body>
+<h1>Solana <span>Pulse</span></h1>
+<p style="text-align:center;color:#aaa">Live Solana Tracker - Powered by CoinGecko API</p>
+<input id="search" placeholder="Search coin... e.g. BONK, JUP" onkeyup="filterCoins()">
+<div class="grid" id="list">Loading...</div>
+<script>
+let all=[];
+async function load(){
+const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=20&page=1');
+all=await r.json(); show(all);
+}
+function show(d){
+document.getElementById('list').innerHTML=d.map(c=>`<div class="card"><img src="${c.image}"> <b>${c.name}</b> (${c.symbol.toUpperCase()})<br><br><b>$${c.current_price}</b><br><span class="${c.price_change_percentage_24h>=0?'green':'red'}">${c.price_change_percentage_24h?.toFixed(2)}% (24h)</span><br>Market Cap: $${c.market_cap.toLocaleString()}</div>`).join('');
+}
+function filterCoins(){let q=document.getElementById('search').value.toLowerCase(); show(all.filter(c=>c.name.toLowerCase().includes(q)));}
+load();
+</script>
+</body>
+</html>
